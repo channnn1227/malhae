@@ -20,7 +20,10 @@ h2{font-size:18px;font-weight:700;margin:26px 0 10px}
 p{margin:0 0 10px}
 .muted{color:var(--ink2);font-size:14px}
 .sheet{background:var(--paper);border-radius:18px;padding:20px;margin-bottom:14px;border:1px solid var(--line)}
-.word{font-family:var(--serif);font-size:42px;line-height:1.15;font-weight:600;letter-spacing:-.01em;display:inline;background:linear-gradient(transparent 62%,var(--mark) 62%,var(--mark) 92%,transparent 92%);padding:0 4px}
+.word{font-family:var(--serif);font-size:42px;line-height:1.15;font-weight:600;letter-spacing:-.01em;display:inline;overflow-wrap:anywhere;background:linear-gradient(transparent 62%,var(--mark) 62%,var(--mark) 92%,transparent 92%);padding:0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{font:inherit;font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
 .ko-big{font-size:28px;font-weight:700;line-height:1.3}
 .sent{font-family:var(--serif);font-size:22px;line-height:1.45}
 .blank{display:inline-block;min-width:3.5em;border-bottom:2px solid var(--ink);margin:0 2px}
@@ -169,7 +172,306 @@ const W=[
 ["undermine","약화시키다",4,"Rumors can undermine trust.","소문은 신뢰를 약하게 만들 수 있어요."],
 ["viable","실행 가능한",4,"Is this a viable business plan?","이게 실행 가능한 사업 계획인가요?"]
 ];
-const WORDS=W.map(([w,ko,lv,ex,exKo])=>({w,ko,lv,ex,exKo}));
+const MORE={
+travel:[
+["passport","여권",1,"Please have your passport ready.","여권을 준비해 주세요."],
+["luggage","짐, 수하물",1,"My luggage is too heavy.","제 짐이 너무 무거워요."],
+["ticket","표, 티켓",1,"I bought a ticket online.","온라인으로 표를 샀어요."],
+["flight","항공편, 비행",1,"My flight leaves at nine.","제 비행기는 9시에 출발해요."],
+["seat","좌석",1,"Is this seat taken?","이 자리 주인 있나요?"],
+["cash","현금",1,"Do you take cash?","현금 받으세요?"],
+["receipt","영수증",1,"Can I have a receipt, please?","영수증 주시겠어요?"],
+["menu","메뉴판",1,"Could we see the menu, please?","메뉴판 좀 볼 수 있을까요?"],
+["bill","계산서",1,"Could we get the bill, please?","계산서 주시겠어요?"],
+["station","역",1,"Where is the nearest subway station?","가장 가까운 지하철역이 어디예요?"],
+["platform","승강장",1,"The train leaves from platform three.","기차는 3번 승강장에서 출발해요."],
+["aisle","통로",1,"I'd like an aisle seat, please.","통로 쪽 좌석으로 주세요."],
+["gate","탑승구",1,"Our gate has changed to twelve.","탑승구가 12번으로 바뀌었어요."],
+["delay","지연, 지연시키다",1,"There is a two-hour delay.","두 시간 지연이 있어요."],
+["map","지도",1,"Can you show me on the map?","지도에서 보여 주실 수 있나요?"],
+["direction","방향, 길 안내",1,"Excuse me, which direction is the beach?","실례지만 해변이 어느 방향이에요?"],
+["lost","길을 잃은, 잃어버린",1,"I think we're lost.","우리 길을 잃은 것 같아요."],
+["nearby","근처에",1,"Is there a pharmacy nearby?","근처에 약국 있나요?"],
+["single room","1인실",1,"I'd like a single room for two nights.","2박으로 1인실 주세요."],
+["window seat","창가 좌석",1,"Can I have a window seat?","창가 자리로 주실 수 있나요?"],
+["boarding pass","탑승권",2,"Please show your boarding pass at the gate.","탑승구에서 탑승권을 보여 주세요."],
+["departure","출발",2,"The departure time is 10:30.","출발 시각은 10시 30분이에요."],
+["arrival","도착",2,"Our arrival was delayed by fog.","안개 때문에 도착이 늦어졌어요."],
+["customs","세관",2,"We have to go through customs.","세관을 통과해야 해요."],
+["immigration","출입국 심사",2,"The immigration line was very long.","입국 심사 줄이 아주 길었어요."],
+["baggage claim","수하물 찾는 곳",2,"Where is the baggage claim area?","수하물 찾는 곳이 어디예요?"],
+["carry-on","기내 반입 가방",2,"Is this bag okay as a carry-on?","이 가방 기내에 들고 타도 되나요?"],
+["check in","체크인하다, 탑승 수속하다",2,"What time can we check in?","몇 시에 체크인할 수 있어요?"],
+["check out","체크아웃하다",2,"We need to check out by eleven.","11시까지 체크아웃해야 해요."],
+["itinerary","여행 일정표",2,"I'll send you our itinerary.","여행 일정표를 보내 드릴게요."],
+["sightseeing","관광",2,"We spent the day sightseeing.","하루 종일 관광했어요."],
+["souvenir","기념품",2,"I bought a souvenir for my mom.","엄마 드릴 기념품을 샀어요."],
+["landmark","명소, 랜드마크",2,"The bridge is a famous landmark.","그 다리는 유명한 명소예요."],
+["exchange rate","환율",2,"What's the exchange rate today?","오늘 환율이 어떻게 돼요?"],
+["currency","통화, 화폐",2,"Where can I change currency?","어디서 환전할 수 있어요?"],
+["round trip","왕복",2,"A round trip ticket is cheaper.","왕복표가 더 싸요."],
+["one way","편도",2,"Just one way, please.","편도로만 주세요."],
+["layover","경유 대기",2,"We have a three-hour layover in Tokyo.","도쿄에서 3시간 경유 대기가 있어요."],
+["transfer","환승하다, 갈아타다",2,"You need to transfer at the next stop.","다음 정류장에서 갈아타야 해요."],
+["fare","요금, 운임",2,"How much is the bus fare?","버스 요금이 얼마예요?"],
+["tip","팁",2,"Is the tip included in the bill?","계산서에 팁이 포함돼 있나요?"],
+["front desk","프런트",2,"Please call the front desk if you need anything.","필요한 게 있으면 프런트로 전화하세요."],
+["room service","룸서비스",2,"Let's order room service tonight.","오늘 밤엔 룸서비스 시키자."],
+["amenities","편의시설, 비품",2,"The hotel has great amenities.","그 호텔은 편의시설이 좋아요."],
+["deposit","보증금",2,"They charge a deposit at check-in.","체크인할 때 보증금을 받아요."],
+["vacancy","빈방",2,"Do you have any vacancy tonight?","오늘 밤 빈방 있나요?"],
+["guided tour","가이드 투어",2,"We joined a guided tour of the old town.","구시가지 가이드 투어에 참여했어요."],
+["sunscreen","선크림",2,"Don't forget your sunscreen.","선크림 잊지 마."],
+["accommodation","숙소",3,"Accommodation is expensive in summer.","여름엔 숙소가 비싸요."],
+["reservation","예약",3,"I have a reservation under Kim.","김 이름으로 예약했어요."],
+["destination","목적지",3,"Our final destination is Sydney.","최종 목적지는 시드니예요."],
+["excursion","짧은 여행, 당일 투어",3,"We booked a day excursion to the island.","섬으로 가는 당일 투어를 예약했어요."],
+["cancellation","취소",3,"Is there a cancellation fee?","취소 수수료가 있나요?"],
+["compensation","보상",3,"Can I get compensation for the delay?","지연에 대한 보상을 받을 수 있나요?"],
+["upgrade","업그레이드하다",3,"Can I upgrade to business class?","비즈니스석으로 업그레이드할 수 있나요?"],
+["overbooked","초과 예약된",3,"The flight was overbooked.","그 항공편은 초과 예약됐어요."],
+["jet lag","시차 피로",3,"I still have jet lag.","아직 시차 적응이 안 됐어요."],
+["travel insurance","여행자 보험",3,"Did you buy travel insurance?","여행자 보험 들었어요?"],
+["declare","(세관에) 신고하다",3,"I have nothing to declare.","신고할 물건이 없어요."],
+["valuables","귀중품",3,"Keep your valuables in the safe.","귀중품은 금고에 보관하세요."],
+["local cuisine","현지 음식",3,"I want to try the local cuisine.","현지 음식을 먹어 보고 싶어요."],
+["allergic","알레르기가 있는",3,"I'm allergic to peanuts.","저는 땅콩 알레르기가 있어요."],
+["lost and found","분실물 보관소",3,"Let's ask at the lost and found.","분실물 보관소에 물어보자."],
+["detour","우회로, 돌아가는 길",3,"We took a detour because of the traffic.","차가 막혀서 돌아갔어요."],
+["rental car","렌터카",3,"We picked up a rental car at the airport.","공항에서 렌터카를 받았어요."],
+["toll","통행료",3,"Do we have to pay a toll on this road?","이 길은 통행료를 내야 하나요?"],
+["crosswalk","횡단보도",3,"Cross the street at the crosswalk.","횡단보도에서 길을 건너세요."],
+["fully booked","예약이 꽉 찬",3,"Sorry, we're fully booked tonight.","죄송하지만 오늘 밤은 예약이 다 찼어요."],
+["recommendation","추천",3,"Do you have any recommendations for dinner?","저녁 식사 추천해 주실 곳 있나요?"],
+["reception","리셉션, 접수처",3,"Please leave your key at reception.","열쇠는 리셉션에 맡겨 주세요."],
+["scenic","경치가 좋은",3,"We took the scenic route along the coast.","해안을 따라 경치 좋은 길로 갔어요."],
+["complimentary","무료로 제공되는",4,"Breakfast is complimentary.","조식은 무료예요."],
+["surcharge","추가 요금",4,"There's a surcharge for late check-out.","늦은 체크아웃은 추가 요금이 있어요."],
+["nonrefundable","환불 불가의",4,"This ticket is nonrefundable.","이 표는 환불이 안 돼요."],
+["connecting flight","연결 항공편",4,"I almost missed my connecting flight.","연결 항공편을 놓칠 뻔했어요."],
+["all inclusive","식사·서비스가 모두 포함된",4,"We stayed at an all inclusive resort.","모든 게 포함된 리조트에 묵었어요."],
+["off season","비수기",4,"Prices are lower in the off season.","비수기엔 가격이 더 낮아요."],
+["peak season","성수기",4,"Book early during peak season.","성수기엔 일찍 예약하세요."],
+["turbulence","난기류",4,"Please fasten your seatbelt during turbulence.","난기류가 있을 때는 안전벨트를 매 주세요."],
+["stopover","중간 체류",4,"We made a short stopover in Singapore.","싱가포르에서 잠깐 머물렀어요."],
+["hospitality","환대",4,"Thank you for your warm hospitality.","따뜻하게 맞아 주셔서 감사해요."],
+["off the beaten path","잘 알려지지 않은 곳의",4,"I like places off the beaten path.","저는 잘 알려지지 않은 곳이 좋아요."],
+["breathtaking","숨 막히게 아름다운",4,"The view from the top was breathtaking.","정상에서 본 경치가 숨 막히게 아름다웠어요."],
+["picturesque","그림 같은",4,"It's a picturesque little village.","그림 같은 작은 마을이에요."],
+["en route","가는 도중에",4,"We stopped for lunch en route to the airport.","공항 가는 길에 점심을 먹었어요."],
+["itinerary change","일정 변경",4,"Is there a fee for an itinerary change?","일정 변경에 수수료가 있나요?"]
+],
+biz:[
+["meeting","회의",1,"The meeting starts at ten.","회의는 10시에 시작해요."],
+["email","이메일",1,"I'll email you the details.","자세한 내용은 이메일로 보내 드릴게요."],
+["report","보고서, 보고하다",1,"I finished the weekly report.","주간 보고서를 끝냈어요."],
+["agenda","회의 안건",1,"What's on the agenda today?","오늘 안건이 뭐예요?"],
+["colleague","동료",1,"She is my colleague from the sales team.","그녀는 영업팀 동료예요."],
+["client","고객, 거래처",1,"We have a client meeting tomorrow.","내일 고객 미팅이 있어요."],
+["manager","관리자, 팀장",1,"I'll ask my manager first.","먼저 팀장님께 여쭤볼게요."],
+["project","프로젝트",1,"How is the project going?","프로젝트는 어떻게 돼 가요?"],
+["document","문서",1,"Please sign this document.","이 문서에 서명해 주세요."],
+["task","업무, 과제",1,"I have three tasks to finish today.","오늘 끝낼 일이 세 개 있어요."],
+["presentation","발표",1,"My presentation went well.","발표가 잘 끝났어요."],
+["update","최신 소식, 업데이트하다",1,"Do you have any update on the contract?","계약 건에 진행 상황 있나요?"],
+["attach","첨부하다",1,"I attached the file to this email.","이 메일에 파일을 첨부했어요."],
+["reply","답장하다",1,"Sorry for the late reply.","답장이 늦어서 죄송해요."],
+["office","사무실",1,"I'll be in the office until six.","6시까지 사무실에 있을 거예요."],
+["busy week","바쁜 한 주",1,"It's been a busy week.","정신없는 한 주였어요."],
+["call","전화, 전화하다",1,"Can I call you back in ten minutes?","10분 후에 다시 전화드려도 될까요?"],
+["team","팀",1,"Our team will handle it.","저희 팀이 처리할게요."],
+["work from home","재택근무하다",1,"I work from home on Fridays.","금요일엔 재택근무해요."],
+["day off","휴무일, 쉬는 날",1,"I'm taking a day off tomorrow.","내일 하루 쉬어요."],
+["follow up","후속 조치하다, 다시 연락하다",2,"I'll follow up with them next week.","다음 주에 그쪽에 다시 연락할게요."],
+["reschedule","일정을 다시 잡다",2,"Can we reschedule the meeting to Thursday?","회의를 목요일로 다시 잡을 수 있을까요?"],
+["conference call","전화 회의",2,"We have a conference call with London at five.","5시에 런던과 전화 회의가 있어요."],
+["minutes","회의록",2,"Who is taking the minutes today?","오늘 회의록은 누가 써요?"],
+["attachment","첨부 파일",2,"Please check the attachment.","첨부 파일을 확인해 주세요."],
+["invoice","청구서, 송장",2,"We sent the invoice last week.","지난주에 청구서를 보냈어요."],
+["proposal","제안서",2,"The client liked our proposal.","고객이 우리 제안서를 마음에 들어 했어요."],
+["quote","견적",2,"Could you send us a quote?","견적서 보내 주실 수 있나요?"],
+["approve","승인하다",2,"The manager approved the budget.","팀장님이 예산을 승인했어요."],
+["feedback","피드백, 의견",2,"Thanks for your feedback.","의견 주셔서 감사해요."],
+["revise","수정하다",2,"I'll revise the draft tonight.","오늘 밤에 초안을 수정할게요."],
+["draft","초안",2,"Here is the first draft.","첫 번째 초안이에요."],
+["summarize","요약하다",2,"Let me summarize the main points.","핵심만 요약해 볼게요."],
+["assign","배정하다, 맡기다",2,"I'll assign this task to Jin.","이 업무는 진 씨에게 맡길게요."],
+["availability","가능한 시간",2,"Please let me know your availability.","가능한 시간을 알려 주세요."],
+["department","부서",2,"Which department are you in?","어느 부서에 계세요?"],
+["headquarters","본사",2,"Our headquarters is in Seoul.","본사는 서울에 있어요."],
+["regarding","~에 관하여",2,"I'm writing regarding your order.","주문 건으로 연락드려요."],
+["forward","전달하다",2,"Could you forward me that email?","그 메일 저한테 전달해 주시겠어요?"],
+["reminder","알림, 상기시키는 것",2,"This is a quick reminder about tomorrow's meeting.","내일 회의 관련해서 다시 알려 드려요."],
+["on track","계획대로 진행 중인",2,"The project is on track.","프로젝트는 계획대로 진행 중이에요."],
+["behind schedule","일정보다 늦은",2,"We are a little behind schedule.","일정보다 조금 늦어지고 있어요."],
+["out of office","부재중인",2,"I'll be out of office next Monday.","다음 주 월요일엔 부재중이에요."],
+["sign","서명하다",2,"Where do I need to sign?","어디에 서명하면 되나요?"],
+["delegate","위임하다",3,"A good manager knows how to delegate.","좋은 관리자는 일을 맡길 줄 알아요."],
+["allocate","할당하다, 배분하다",3,"We need to allocate more budget to marketing.","마케팅에 예산을 더 배분해야 해요."],
+["collaborate","협업하다",3,"We collaborate closely with the design team.","디자인팀과 긴밀히 협업해요."],
+["coordinate","조율하다",3,"Can you coordinate with the other teams?","다른 팀들과 조율해 줄 수 있어요?"],
+["deliverable","결과물, 산출물",3,"The main deliverable is due next month.","주요 결과물은 다음 달까지예요."],
+["milestone","중간 목표, 이정표",3,"We reached an important milestone.","중요한 중간 목표를 달성했어요."],
+["stakeholder","이해관계자",3,"We need approval from all stakeholders.","모든 이해관계자의 승인이 필요해요."],
+["quarterly","분기별의",3,"The quarterly results look good.","분기 실적이 좋아 보여요."],
+["revenue","매출, 수익",3,"Revenue grew by ten percent.","매출이 10% 늘었어요."],
+["expense","비용, 경비",3,"Please submit your expense report.","경비 보고서를 제출해 주세요."],
+["reimburse","(비용을) 상환하다",3,"The company will reimburse your travel costs.","회사가 출장비를 돌려줄 거예요."],
+["workload","업무량",3,"My workload is heavy this month.","이번 달은 업무량이 많아요."],
+["outsource","외주를 주다",3,"We decided to outsource the design work.","디자인 업무를 외주 주기로 했어요."],
+["bottleneck","병목, 지연 원인",3,"Approval is the main bottleneck.","승인 절차가 가장 큰 병목이에요."],
+["consensus","합의",3,"We finally reached a consensus.","마침내 합의에 이르렀어요."],
+["objective","목표",3,"What is the main objective of this meeting?","이 회의의 주된 목표가 뭐예요?"],
+["initiative","새 계획, 주도적 시도",3,"This is a new company initiative.","이건 회사의 새로운 계획이에요."],
+["streamline","간소화하다",3,"We need to streamline the approval process.","승인 절차를 간소화해야 해요."],
+["proactive","선제적인, 주도적인",3,"Thanks for being so proactive.","먼저 나서서 챙겨 줘서 고마워요."],
+["escalate","상부에 보고하다, 확대되다",3,"I'll escalate this issue to my manager.","이 문제는 팀장님께 보고할게요."],
+["contingency plan","비상 계획",3,"We need a contingency plan.","비상 계획이 필요해요."],
+["onboarding","신규 입사자 적응 교육",3,"Onboarding takes about two weeks.","신규 입사자 교육은 2주 정도 걸려요."],
+["performance review","인사 평가",3,"My performance review is next week.","다음 주에 인사 평가가 있어요."],
+["overtime","초과 근무, 야근",3,"I worked overtime yesterday.","어제 야근했어요."],
+["alignment","방향 일치, 조율",4,"We need alignment before we move forward.","진행하기 전에 방향을 맞춰야 해요."],
+["bandwidth","(업무) 여유, 역량",4,"I don't have the bandwidth this week.","이번 주엔 여유가 없어요."],
+["touch base","잠깐 연락하다, 상황을 공유하다",4,"Let's touch base on Friday.","금요일에 잠깐 얘기 나눠요."],
+["circle back","나중에 다시 논의하다",4,"Let's circle back to this next week.","이건 다음 주에 다시 얘기해요."],
+["action item","실행 과제",4,"Let's go over the action items.","실행 과제를 정리해 봐요."],
+["ballpark figure","대략적인 수치",4,"Can you give me a ballpark figure?","대략적인 숫자를 알려 줄 수 있어요?"],
+["on the same page","같은 이해를 공유하는",4,"I want to make sure we're on the same page.","우리가 같은 생각인지 확인하고 싶어요."],
+["heads up","미리 알림",4,"Thanks for the heads up.","미리 알려 줘서 고마워요."],
+["sign off","최종 승인하다",4,"The director needs to sign off on this.","이건 이사님이 최종 승인해야 해요."],
+["roll out","출시하다, 도입하다",4,"We will roll out the new system next month.","다음 달에 새 시스템을 도입해요."],
+["wrap up","마무리하다",4,"Let's wrap up the meeting.","회의를 마무리하죠."],
+["fiscal year","회계연도",4,"Sales were strong this fiscal year.","이번 회계연도 매출이 좋았어요."],
+["prioritize","우선순위를 정하다",4,"We need to prioritize the urgent tasks.","급한 업무부터 우선순위를 정해야 해요."],
+["concise","간결한",4,"Please keep your report concise.","보고서는 간결하게 써 주세요."],
+["transparency","투명성",4,"Transparency builds trust with clients.","투명성이 고객과의 신뢰를 만들어요."],
+["accountability","책임감, 책임 소재",4,"We need clear accountability for each task.","업무마다 책임 소재가 분명해야 해요."],
+["take ownership","주인의식을 갖고 맡다",4,"I'll take ownership of this project.","이 프로젝트는 제가 책임지고 맡을게요."],
+["moving forward","앞으로는",4,"Moving forward, please copy me on all emails.","앞으로는 모든 메일에 저를 참조로 넣어 주세요."],
+["as per","~에 따라",4,"As per our discussion, I've updated the plan.","논의한 대로 계획을 수정했어요."],
+["at your earliest convenience","편하신 가장 빠른 때에",4,"Please reply at your earliest convenience.","편하실 때 가능한 빨리 회신 부탁드려요."]
+],
+daily:[
+["hungry","배고픈",1,"I'm so hungry right now.","지금 너무 배고파요."],
+["tired","피곤한",1,"You look tired today.","오늘 피곤해 보여요."],
+["busy","바쁜",1,"Are you busy this weekend?","이번 주말에 바빠요?"],
+["weekend","주말",1,"What did you do last weekend?","지난 주말에 뭐 했어요?"],
+["plan","계획",1,"Do you have any plans tonight?","오늘 밤에 계획 있어요?"],
+["invite","초대하다",1,"Thanks for the invite. I'd love to come.","초대 고마워요. 꼭 갈게요."],
+["cook","요리하다",1,"I usually cook at home.","저는 보통 집에서 요리해요."],
+["laundry","빨래",1,"I have to do the laundry.","빨래해야 해요."],
+["grocery","식료품",1,"Let's go grocery shopping.","장 보러 가자."],
+["neighbor","이웃",1,"Our neighbor is very friendly.","우리 이웃은 아주 친절해요."],
+["hobby","취미",1,"What's your hobby?","취미가 뭐예요?"],
+["exercise","운동하다",1,"I try to exercise every morning.","매일 아침 운동하려고 해요."],
+["favorite","가장 좋아하는",1,"What's your favorite food?","제일 좋아하는 음식이 뭐예요?"],
+["delicious","맛있는",1,"This soup is delicious.","이 수프 맛있어요."],
+["comfortable","편안한",1,"These shoes are really comfortable.","이 신발 정말 편해요."],
+["early","일찍",1,"I went to bed early last night.","어젯밤 일찍 잤어요."],
+["birthday","생일",1,"When is your birthday?","생일이 언제예요?"],
+["weather","날씨",1,"The weather is nice today.","오늘 날씨 좋네요."],
+["movie","영화",1,"Do you want to see a movie?","영화 볼래요?"],
+["wake up","잠에서 깨다, 일어나다",1,"What time do you usually wake up?","보통 몇 시에 일어나요?"],
+["hang out","같이 놀다, 어울리다",2,"Do you want to hang out on Saturday?","토요일에 같이 놀래요?"],
+["catch up","밀린 얘기를 나누다",2,"Let's grab coffee and catch up.","커피 마시면서 그동안 얘기 좀 하자."],
+["get together","모이다",2,"Let's get together next month.","다음 달에 한번 모이자."],
+["run errands","볼일을 보다",2,"I need to run errands this afternoon.","오늘 오후에 볼일 좀 봐야 해요."],
+["chores","집안일",2,"We split the chores at home.","우리는 집안일을 나눠서 해요."],
+["leftovers","남은 음식",2,"We had leftovers for lunch.","점심은 남은 음식으로 먹었어요."],
+["takeout","포장 음식",2,"Let's just get takeout tonight.","오늘은 그냥 포장해 오자."],
+["commute","통근, 출퇴근하다",2,"My commute takes an hour.","출퇴근에 한 시간 걸려요."],
+["traffic","교통량, 차가 막힘",2,"Sorry, I got stuck in traffic.","미안해요, 차가 막혔어요."],
+["appetite","식욕",2,"I don't have much appetite today.","오늘은 입맛이 별로 없어요."],
+["craving","몹시 먹고 싶은 것",2,"I have a craving for pizza.","피자가 너무 먹고 싶어요."],
+["recipe","요리법",2,"Can you share the recipe?","레시피 좀 알려 줄래요?"],
+["ingredient","재료",2,"We need one more ingredient.","재료가 하나 더 필요해요."],
+["bargain","싸게 산 물건, 특가",2,"This jacket was a real bargain.","이 재킷 진짜 싸게 샀어요."],
+["discount","할인",2,"Is there a student discount?","학생 할인 있어요?"],
+["exchange","교환하다",2,"Can I exchange this for a bigger size?","더 큰 사이즈로 교환할 수 있어요?"],
+["try on","입어 보다",2,"Can I try on this jacket?","이 재킷 입어 봐도 돼요?"],
+["cozy","아늑한",2,"This cafe is so cozy.","이 카페 정말 아늑하다."],
+["mess","엉망, 어질러진 상태",2,"Sorry about the mess.","어질러져 있어서 미안해요."],
+["nap","낮잠",2,"I took a short nap after lunch.","점심 먹고 잠깐 낮잠 잤어요."],
+["stay up","늦게까지 깨어 있다",2,"Don't stay up too late.","너무 늦게까지 깨어 있지 마."],
+["oversleep","늦잠 자다",2,"Set two alarms so you don't oversleep.","늦잠 안 자게 알람을 두 개 맞춰."],
+["on my way","가는 중인",2,"I'm on my way now.","지금 가는 중이에요."],
+["running late","늦어지는",2,"Sorry, I'm running late.","미안, 좀 늦을 것 같아."],
+["procrastinate","미루다",3,"I tend to procrastinate on boring tasks.","지루한 일은 미루는 편이에요."],
+["routine","일과, 루틴",3,"Running is part of my morning routine.","달리기는 제 아침 루틴이에요."],
+["habit","습관",3,"I'm trying to break a bad habit.","나쁜 습관을 고치려고 해요."],
+["motivated","의욕이 있는",3,"I feel really motivated today.","오늘은 의욕이 넘쳐요."],
+["overwhelmed","벅찬, 압도된",3,"I feel a little overwhelmed this week.","이번 주는 좀 벅차요."],
+["exhausted","지친",3,"I'm exhausted after the long trip.","긴 여행 끝에 녹초가 됐어요."],
+["relieved","안도한",3,"I was relieved to hear the news.","그 소식 듣고 안심했어요."],
+["embarrassed","창피한",3,"I was so embarrassed.","너무 창피했어요."],
+["awkward","어색한",3,"There was an awkward silence.","어색한 침묵이 흘렀어요."],
+["grateful","감사하는",3,"I'm grateful for your help.","도와줘서 정말 고마워요."],
+["considerate","배려심 있는",3,"That's very considerate of you.","정말 배려심이 깊으시네요."],
+["thoughtful","사려 깊은",3,"What a thoughtful gift!","정말 세심한 선물이네요!"],
+["apologize","사과하다",3,"I apologize for the confusion.","혼란을 드려 죄송해요."],
+["compliment","칭찬",3,"Thanks for the compliment.","칭찬해 줘서 고마워요."],
+["cancel","취소하다",3,"I have to cancel our plans.","우리 약속을 취소해야 해요."],
+["figure out","알아내다, 해결하다",3,"I can't figure out how this works.","이게 어떻게 작동하는지 모르겠어요."],
+["look forward to","~을 고대하다",3,"I look forward to seeing you.","만나기를 기대하고 있어요."],
+["get used to","~에 익숙해지다",3,"You'll get used to it soon.","곧 익숙해질 거예요."],
+["make it","제시간에 가다, 해내다",3,"Can you make it to dinner?","저녁 식사에 올 수 있어요?"],
+["hang in there","힘내, 버텨",3,"Hang in there, it's almost Friday.","힘내, 거의 금요일이야."],
+["it depends","상황에 따라 달라요",3,"It depends on the weather.","날씨에 따라 달라요."],
+["spontaneous","즉흥적인",4,"Let's be spontaneous and go to the beach.","즉흥적으로 바다에 가자."],
+["frugal","절약하는, 검소한",4,"I'm trying to be more frugal this year.","올해는 좀 더 아껴 쓰려고 해요."],
+["picky","까다로운",4,"My nephew is a picky eater.","제 조카는 입이 짧아요."],
+["down to earth","소탈한",4,"She's really down to earth.","그녀는 정말 소탈해요."],
+["laid back","느긋한, 여유로운",4,"He has a laid back personality.","그는 성격이 느긋해요."],
+["small talk","가벼운 대화, 잡담",4,"I'm not good at small talk.","저는 가벼운 잡담에 서툴러요."],
+["inconvenience","불편",4,"Sorry for the inconvenience.","불편을 드려 죄송해요."],
+["rain check","다음 기회로 미루기",4,"Can I take a rain check on dinner?","저녁은 다음에 해도 될까요?"],
+["no big deal","별일 아님",4,"Don't worry, it's no big deal.","걱정 마, 별일 아니야."],
+["sleep on it","하룻밤 생각해 보다",4,"Let me sleep on it.","하룻밤 생각해 볼게요."],
+["on second thought","다시 생각해 보니",4,"On second thought, let's stay home.","다시 생각해 보니 그냥 집에 있자."],
+["out of the blue","갑자기, 뜬금없이",4,"He called me out of the blue.","그가 갑자기 전화했어요."],
+["to be honest","솔직히 말하면",4,"To be honest, I didn't like the movie.","솔직히 그 영화 별로였어요."],
+["get along","잘 지내다",4,"Do you get along with your roommate?","룸메이트랑 잘 지내요?"],
+["make sense","이해가 되다, 말이 되다",4,"Does that make sense?","이해되셨어요?"],
+["up to you","당신이 정하기 나름",4,"It's up to you.","네가 정해."],
+["the last minute","마지막 순간",4,"He always packs at the last minute.","그는 항상 막판에 짐을 싸요."],
+["under the weather","몸이 좀 안 좋은",4,"I'm feeling a bit under the weather.","몸이 좀 안 좋아요."],
+["call it a day","그만 마무리하다",4,"Let's call it a day.","오늘은 여기까지 하자."],
+["treat","대접하다, 한턱내다",4,"Dinner is my treat tonight.","오늘 저녁은 내가 살게."]
+]};
+const SCEN_MORE=[
+{t:"공항 입국심사",cat:"travel",turns:[
+["Good afternoon. What's the purpose of your visit?","여행 목적은 관광이라고 말하기",["I'm here for sightseeing.","I'm here on vacation."]],
+["How long will you be staying?","열흘 머문다고 말하기",["I'll be staying for ten days.","For ten days."]],
+["Where will you be staying?","시내 호텔에 묵는다고 말하기",["I'll be staying at a hotel downtown.","At a hotel in the city."]],
+["Do you have anything to declare?","신고할 것 없다고 말하기",["No, I have nothing to declare.","Nothing to declare."]]]},
+{t:"식당에서 주문하기",cat:"travel",turns:[
+["Hi, do you have a reservation?","예약 없고 두 명이라고 말하기",["No, we don't. A table for two, please.","No reservation. Table for two, please."]],
+["Here's the menu. Can I get you something to drink?","탄산수 두 잔 달라고 하기",["Two sparkling waters, please.","Can we get two sparkling waters?"]],
+["Are you ready to order?","추천 메뉴 물어보기",["What do you recommend?","What's your recommendation?"]],
+["The steak is very popular. How would you like it cooked?","미디엄으로 해 달라고 하기",["Medium, please.","I'd like it medium."]]]},
+{t:"회의 일정 조율하기",cat:"biz",turns:[
+["Hi, I wanted to set up a meeting about the new project.","좋다고 하며 가능한 시간 묻기",["Sure. When are you available?","Sounds good. What time works for you?"]],
+["How about Tuesday at two?","화요일은 어렵고 수요일 오전을 제안하기",["Tuesday doesn't work for me. How about Wednesday morning?","I'm busy on Tuesday. Could we do Wednesday morning?"]],
+["Wednesday at ten works. Should we meet online?","온라인으로 하자고 하고 링크 보내겠다고 하기",["Yes, let's meet online. I'll send you the link.","Online is fine. I'll send the meeting link."]],
+["Great. Anything I should prepare?","지난달 보고서를 검토해 달라고 하기",["Could you review last month's report?","Please take a look at last month's report."]]]},
+{t:"업무 진행 상황 보고",cat:"biz",turns:[
+["Can you give me a quick update on the project?","계획대로 진행 중이라고 말하기",["Sure. The project is on track.","Everything is on track so far."]],
+["Great. Any issues so far?","승인 절차가 조금 늦어진다고 말하기",["The approval process is a little behind schedule.","We're a bit behind on approvals."]],
+["What do you need from me?","재무팀에 확인 요청해 달라고 부탁하기",["Could you follow up with the finance team?","Can you check with the finance team for me?"]],
+["Sure. When can I see the final draft?","금요일까지 보내겠다고 말하기",["I'll send it to you by Friday.","You'll have it by Friday."]]]},
+{t:"주말 약속 잡기",cat:"daily",turns:[
+["Hey! Are you free this weekend?","토요일 오후에 시간 있다고 말하기",["I'm free on Saturday afternoon.","Saturday afternoon works for me."]],
+["Do you want to grab lunch and catch up?","좋다며 새로 생긴 브런치 가게 제안하기",["Sounds great. How about the new brunch place?","I'd love to. Let's try the new brunch place."]],
+["Perfect. What time is good for you?","12시 반에 만나자고 하기",["How about twelve thirty?","Let's meet at twelve thirty."]],
+["Okay, see you then!","기대된다고 말하기",["Looking forward to it!","Can't wait. See you!"]]]},
+{t:"이웃과 가벼운 대화",cat:"daily",turns:[
+["Morning! Beautiful weather today, isn't it?","날씨가 정말 좋다고 맞장구치기",["Yes, it's really nice today.","It really is. Perfect weather."]],
+["Are you heading to work?","오늘은 쉬는 날이라 장 보러 간다고 말하기",["Not today. It's my day off, so I'm going grocery shopping.","I have the day off. I'm just running errands."]],
+["Nice! Any plans for the holidays?","가족 보러 갈 거라고 말하기",["I'm going to visit my family.","I'll be visiting my family."]],
+["That sounds lovely. Have a good day!","당신도 좋은 하루 보내라고 말하기",["You too! Have a great day.","Thanks, you too!"]]]}
+];
+const CATS={all:"전체",basic:"기본",travel:"여행",biz:"비즈니스",daily:"일상"};
+const WORDS=[...W.map(([w,ko,lv,ex,exKo])=>({w,ko,lv,ex,exKo,cat:"basic"})),...Object.entries(MORE).flatMap(([cat,arr])=>arr.map(([w,ko,lv,ex,exKo])=>({w,ko,lv,ex,exKo,cat})))];
 const BY=Object.fromEntries(WORDS.map(x=>[x.w,x]));
 const PHRASES=[
 ["Could you say that again, please?","다시 한 번 말씀해 주시겠어요?"],
@@ -182,22 +484,23 @@ const PHRASES=[
 ["Would you mind if I opened the window?","창문 좀 열어도 될까요?"]
 ];
 const SCEN=[
-{t:"카페에서 주문하기",turns:[
+{t:"카페에서 주문하기",cat:"daily",turns:[
 ["Hi! What can I get for you today?","아이스 아메리카노 한 잔 주문하기",["Can I get an iced americano, please?","I'd like an iced americano, please."]],
 ["Sure. What size would you like?","큰 사이즈로 달라고 하기",["A large one, please.","Large, please."]],
 ["For here or to go?","가지고 간다고 말하기",["To go, please.","I'll take it to go."]],
 ["That's five dollars. How would you like to pay?","카드로 계산한다고 말하기",["By card, please.","I'll pay by card."]]]},
-{t:"호텔 체크인",turns:[
+{t:"호텔 체크인",cat:"travel",turns:[
 ["Good evening. How can I help you?","김 이름으로 예약했고 체크인하고 싶다고 말하기",["Hi, I'd like to check in. I have a reservation under Kim.","I have a reservation under Kim. I'd like to check in."]],
 ["Could I see your passport, please?","여권을 건네며 여기 있다고 말하기",["Sure, here you go.","Here it is."]],
 ["You're in room twelve oh four. Breakfast is from seven to ten.","와이파이 비밀번호 물어보기",["What's the Wi-Fi password?","Could you tell me the Wi-Fi password?"]],
 ["It's on the card in your room. Anything else?","내일 늦게 체크아웃할 수 있는지 묻기",["Is late check-out available tomorrow?","Can I check out late tomorrow?"]]]},
-{t:"회의에서 의견 말하기",turns:[
+{t:"회의에서 의견 말하기",cat:"biz",turns:[
 ["Thanks for joining. Could you briefly introduce yourself?","이름과 담당 업무(프로젝트 관리) 소개하기",["Hi, I'm Kim. I'm in charge of project management.","I'm Kim, and I manage our projects."]],
 ["What do you think about the new schedule?","일정은 합리적이지만 마감이 빠듯하다고 말하기",["I think it's reasonable, but the deadline is a bit tight.","It seems reasonable, but the deadline is tight."]],
 ["Should we postpone the launch?","일주일 연기하자고 제안하기",["I suggest we postpone it by one week.","Let's postpone it by a week."]],
 ["Okay. Anything else before we wrap up?","회의록을 모두에게 공유해 달라고 부탁하기",["Could you share the meeting notes with everyone?","Please share the meeting notes with everyone."]]]}
 ];
+SCEN.push(...SCEN_MORE);
 const INTERVAL=[0,1,3,7,14,30,60];
 const KEY="malhae-free-v1";
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -207,7 +510,7 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return fmt(d)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fresh=()=>({level:null,cards:{},streak:{last:null,count:0},day:{date:today(),n:0},goal:20,speak:{}});
+const fresh=()=>({level:null,cards:{},streak:{last:null,count:0},day:{date:today(),n:0},goal:20,speak:{},cat:"all"});
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards)return Object.assign(fresh(),s)}catch(e){}return fresh()}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -215,7 +518,8 @@ const card=w=>S.cards[w]||(S.cards[w]={box:0,due:null,right:0,wrong:0});
 function touchDay(){const t=today();if(S.day.date!==t)S.day={date:t,n:0};S.day.n++;if(S.streak.last!==t){S.streak.count=S.streak.last===addDays(-1)?S.streak.count+1:1;S.streak.last=t}}
 function grade(w,ok){const c=card(w);if(ok){c.right++;c.box=Math.min(c.box+1,6);c.due=addDays(INTERVAL[c.box])}else{c.wrong++;c.box=1;c.due=addDays(1)}touchDay();save()}
 const dueList=()=>{const t=today();return WORDS.filter(x=>{const c=S.cards[x.w];return c&&c.box>0&&c.due<=t})};
-const newList=()=>shuffle(WORDS.filter(x=>(!S.cards[x.w]||S.cards[x.w].box===0)&&x.lv<=S.level)).sort((a,b)=>Math.abs(a.lv-S.level)-Math.abs(b.lv-S.level));
+const inCat=x=>S.cat==="all"||x.cat===S.cat;
+const newList=()=>shuffle(WORDS.filter(x=>(!S.cards[x.w]||S.cards[x.w].box===0)&&x.lv<=S.level&&inCat(x))).sort((a,b)=>Math.abs(a.lv-S.level)-Math.abs(b.lv-S.level));
 const doneToday=()=>S.day.date===today()?S.day.n:0;
 
 let voice=null;
@@ -255,18 +559,19 @@ const learned=Object.values(S.cards).filter(c=>c.box>0).length;
 if(!S.level)return `<h1>말해볼래</h1><div class="sheet"><p class="ko-big">혼자 하는 영어,<br>먼저 내 레벨부터 볼게요.</p><p class="muted">12문제를 풀면 시작할 단어 난이도를 정해요. 2분이면 끝나요.</p><button class="btn" data-a="startTest">레벨 측정 시작</button></div>`;
 return `<h1>오늘</h1>
 <div class="sheet"><div class="streak"><b>${S.streak.last===today()||S.streak.last===addDays(-1)?S.streak.count:0}</b><span>일 연속 학습</span></div></div>
+<div class="chips" role="group" aria-label="공부할 분야">${Object.entries(CATS).map(([k,v])=>`<button class="chip ${S.cat===k?"on":""}" data-a="cat" data-v="${k}" aria-pressed="${S.cat===k}">${v}</button>`).join("")}</div>
 <div class="sheet"><div class="progress"><span>오늘 ${done} / ${S.goal}문제</span><div class="bar"><i style="width:${pct}%"></i></div></div>
 <p>${due?`복습할 단어 <b>${due}개</b>가 기다리고 있어요.`:"오늘 복습할 단어는 다 끝냈어요."}</p>
-<div class="stack"><button class="btn" data-a="startStudy">${due?"복습부터 학습 시작":"새 단어 학습 시작"}</button><button class="btn ghost" data-a="tab" data-v="speak">스피킹 연습</button></div></div>
+<div class="stack"><button class="btn" data-a="startStudy">${due?"복습부터 학습 시작":(S.cat==="all"?"새 단어 학습 시작":CATS[S.cat]+" 새 단어 학습 시작")}</button><button class="btn ghost" data-a="tab" data-v="speak">스피킹 연습</button></div></div>
 <div class="stats"><div class="stat"><b>${learned}</b><span>학습한 단어</span></div><div class="stat"><b>Lv.${S.level}</b><span>현재 레벨 (1~4)</span></div></div>`}
 
 function startTest(){V.tab="study";V.mode="test";V.test={lv:2,n:0,hist:[],used:new Set()};nextTest()}
 function nextTest(){const T=V.test;if(T.n>=12){const last=T.hist.slice(-6);S.level=Math.max(1,Math.min(4,Math.round(last.reduce((a,b)=>a+b,0)/last.length)));save();V.mode="testDone";render();return}
 const pool=WORDS.filter(x=>x.lv===T.lv&&!T.used.has(x.w));const x=pick(pool.length?pool:WORDS.filter(y=>y.lv===T.lv));T.used.add(x.w);V.q={x,t:"meaning",opts:opts(x,"ko"),answered:false};render()}
-function opts(x,field){const others=shuffle(WORDS.filter(y=>y.w!==x.w&&y[field]!==x[field]));const same=others.filter(y=>y.lv===x.lv);return shuffle([x,...(same.length>=3?same:others).slice(0,3)])}
+function opts(x,field){const others=shuffle(WORDS.filter(y=>y.w!==x.w&&y[field]!==x[field]));const sc=others.filter(y=>y.lv===x.lv&&y.cat===x.cat),same=others.filter(y=>y.lv===x.lv);return shuffle([x,...(sc.length>=3?sc:same.length>=3?same:others).slice(0,3)])}
 
 function startStudy(){if(!S.level)return startTest();const due=shuffle(dueList()).slice(0,10);const fresh=newList().slice(0,Math.max(4,12-due.length));const queue=[...due,...fresh];
-if(!queue.length){toast("지금 레벨의 단어를 모두 익혔어요. 기록 탭에서 레벨을 다시 측정해 보세요.");return}
+if(!queue.length){toast(S.cat==="all"?"지금 레벨의 단어를 모두 익혔어요. 기록 탭에서 레벨을 다시 측정해 보세요.":CATS[S.cat]+" 분야의 지금 레벨 단어를 모두 익혔어요. 다른 분야를 골라 보세요.");return}
 V.tab="study";V.mode="session";V.ses={queue:queue.map(x=>({x,retry:false})),i:0,total:queue.length,right:0,graded:new Set()};nextQ()}
 function nextQ(){const s=V.ses;if(s.i>=s.queue.length){V.mode="sesDone";render();return}const {x}=s.queue[s.i];const b=card(x.w).box;
 let types=b<=1?["meaning","listen"]:b<=3?["reverse","blank"]:["blank","reverse"];if(b>=2)types.push(SR?"speak":"type");
@@ -303,7 +608,7 @@ if(!ok&&!item.retry)s.queue.push({x:q.x,retry:true});render();if(ok)say(q.x.w)}
 function vSpeak(){if(V.sp==="shadow")return vShadow();if(V.sp==="scn")return vScn();
 const support=SR?"":`<div class="fb no" style="margin-top:0;margin-bottom:14px">이 브라우저는 음성인식을 지원하지 않아요. 듣기와 입력으로는 연습할 수 있어요.</div>`;
 return `<h1>스피킹</h1>${support}<div class="sheet"><p class="ko-big" style="font-size:22px">따라 말하기</p><p class="muted">원어민 음성을 듣고 따라 말하면, 알아들은 단어와 놓친 단어를 색으로 보여줘요.</p><button class="btn" data-a="shadow">시작</button></div>
-<h2>상황 회화</h2>${SCEN.map((s,i)=>`<div class="sheet row" style="justify-content:space-between"><div><b>${esc(s.t)}</b><div class="muted">${s.turns.length}번 주고받기${S.speak["scn"+i]?` · 최근 ${S.speak["scn"+i]}점`:""}</div></div><button class="btn small" data-a="scn" data-v="${i}">시작</button></div>`).join("")}`}
+<h2>상황 회화</h2>${["travel","biz","daily"].map(c=>`<p class="muted" style="margin:18px 0 8px">${CATS[c]}</p>`+SCEN.map((s,i)=>s.cat!==c?"":`<div class="sheet row" style="justify-content:space-between"><div><b>${esc(s.t)}</b><div class="muted">${s.turns.length}번 주고받기${S.speak["scn"+i]?` · 최근 ${S.speak["scn"+i]}점`:""}</div></div><button class="btn small" data-a="scn" data-v="${i}">시작</button></div>`).join("")).join("")}`}
 
 function shadowPool(){const seen=WORDS.filter(x=>S.cards[x.w]&&S.cards[x.w].box>0).map(x=>[x.ex,x.exKo]);return seen.length>=5?seen.concat(PHRASES):PHRASES.concat(WORDS.filter(x=>x.lv<=(S.level||1)).map(x=>[x.ex,x.exKo]))}
 function newShadow(){const pool=shadowPool();let s;do{s=pick(pool)}while(pool.length>1&&V.sh&&s[0]===V.sh.en);V.sh={en:s[0],ko:s[1],res:null}}
@@ -332,6 +637,7 @@ function scnAnswer(said){const c=V.sc,exps=SCEN[c.i].turns[c.k][2];const r=score
 function vLog(){const cs=Object.entries(S.cards);const learned=cs.filter(([,c])=>c.box>0).length,master=cs.filter(([,c])=>c.box>=5).length;
 const wrong=cs.filter(([,c])=>c.wrong>0).sort((a,b)=>b[1].wrong-a[1].wrong).slice(0,30);
 return `<h1>기록</h1><div class="stats"><div class="stat"><b>${learned}</b><span>학습한 단어 / ${WORDS.length}</span></div><div class="stat"><b>${master}</b><span>오래 기억한 단어</span></div><div class="stat"><b>${dueList().length}</b><span>오늘 복습 대기</span></div><div class="stat"><b>${S.streak.count}</b><span>최근 연속 학습일</span></div></div>
+<h2>분야별 진도</h2><div class="sheet">${["basic","travel","biz","daily"].map(c=>{const tot=WORDS.filter(x=>x.cat===c).length,l=WORDS.filter(x=>x.cat===c&&S.cards[x.w]&&S.cards[x.w].box>0).length;return `<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span>${CATS[c]}</span><span class="muted">${l} / ${tot}</span></div><div class="bar"><i style="width:${tot?l/tot*100:0}%"></i></div></div>`}).join("")}</div>
 <h2>자주 틀린 단어</h2><div class="sheet">${wrong.length?`<ul class="list">${wrong.map(([w,c])=>`<li><div><div class="en">${esc(w)}</div><div class="muted">${esc(BY[w]?BY[w].ko:"")}</div></div><div class="muted" style="white-space:nowrap">${c.wrong}번 틀림</div></li>`).join("")}</ul>`:`<p class="muted">아직 틀린 단어가 없어요. 학습을 시작하면 여기에 모여요.</p>`}</div>
 <h2>하루 목표</h2><div class="sheet row">${[10,20,30,50].map(n=>`<button class="btn small ${S.goal===n?"":"ghost"}" data-a="goal" data-v="${n}">${n}문제</button>`).join("")}</div>
 <h2>백업과 기기 옮기기</h2><div class="sheet"><p class="muted">기록은 이 기기의 브라우저 안에만 저장돼요. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 백업 파일을 저장하세요.</p>
@@ -345,7 +651,7 @@ say(v){say(v)},saySlow(v){say(v,.7)},
 choose(v){answer(v===V.q.x.w,{chosen:v})},
 giveUp(){answer(false)},
 next(){if(V.mode==="test")nextTest();else{V.ses.i++;nextQ()}},
-micWord(_,b){micInto(b,alts=>{const target=V.q.x.w;const ok=alts.some(a=>norm(a).some(t=>t===target||t.startsWith(target)));answer(ok,{heard:alts[0]||"(없음)"})})},
+micWord(_,b){micInto(b,alts=>{const target=norm(V.q.x.w).join(" ");const ok=alts.some(a=>(" "+norm(a).join(" ")+" ").includes(" "+target));answer(ok,{heard:alts[0]||"(없음)"})})},
 shadow(){V.sp="shadow";newShadow();render()},
 shadowNext(){newShadow();render()},
 micShadow(_,b){micInto(b,alts=>{const r=diffSentence(V.sh.en,alts);V.sh.res=r;const sc=Math.round(r.score*100);S.speak[V.sh.en]=Math.max(S.speak[V.sh.en]||0,sc);touchDay();save();render()})},
@@ -355,12 +661,13 @@ micScn(_,b){micInto(b,alts=>{const exps=SCEN[V.sc.i].turns[V.sc.k][2];let best=a
 scnSkip(){scnAnswer("")},
 scnNext(){const c=V.sc,s=SCEN[c.i];c.k++;c.res=null;if(c.k>=s.turns.length){S.speak["scn"+c.i]=Math.round(c.scores.reduce((a,b)=>a+b,0)/c.scores.length*100);touchDay();save();render()}else{render();say(s.turns[c.k][0])}},
 goal(v){S.goal=+v;save();render()},
+cat(v){if(!CATS[v])return;S.cat=v;save();render()},
 export(){const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="malhae-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("백업 파일을 저장했어요.")},
 reset(){if(!V.resetArm){V.resetArm=true;render();return}S=fresh();save();V={tab:"home"};render();toast("모든 기록을 지웠어요.")}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;e.preventDefault();ACT[b.dataset.a]&&ACT[b.dataset.a](b.dataset.v,b)});
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,val=(f.a&&f.a.value||"").trim();if(!val){toast("답을 먼저 입력해 주세요.");return}
-if(f.dataset.f==="typeWord"){const ok=norm(val).join(" ")===V.q.x.w;answer(ok,{heard:val})}else if(f.dataset.f==="typeScn")scnAnswer(val)});
+if(f.dataset.f==="typeWord"){const ok=norm(val).join(" ")===norm(V.q.x.w).join(" ");answer(ok,{heard:val})}else if(f.dataset.f==="typeScn")scnAnswer(val)});
 document.addEventListener("change",e=>{if(e.target.dataset.f!=="import")return;const file=e.target.files[0];if(!file)return;file.text().then(t=>{const d=JSON.parse(t);if(!d||typeof d.cards!=="object")throw 0;S=Object.assign(fresh(),d);save();render();toast("백업을 불러왔어요.")}).catch(()=>toast("백업 파일 형식이 아니에요. 이 앱에서 저장한 .json 파일을 골라 주세요."))});
 if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 render();
