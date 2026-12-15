@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF1EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="말해볼래">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>말해볼래</title>
+<style>
+:root{--bg:#EEF1EC;--paper:#FFFFFF;--ink:#1C2A4A;--ink2:#56617A;--line:#D5DBD1;--mark:#FFE14D;--ok:#1F7A52;--okbg:#E2F3E9;--no:#B83A32;--nobg:#FBE5E2;--serif:ui-serif,"New York",Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+h1{font-size:24px;font-weight:700;margin:6px 0 18px;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:700;margin:26px 0 10px}
+p{margin:0 0 10px}
+.muted{color:var(--ink2);font-size:14px}
+.sheet{background:var(--paper);border-radius:18px;padding:20px;margin-bottom:14px;border:1px solid var(--line)}
+.word{font-family:var(--serif);font-size:42px;line-height:1.15;font-weight:600;letter-spacing:-.01em;display:inline;background:linear-gradient(transparent 62%,var(--mark) 62%,var(--mark) 92%,transparent 92%);padding:0 4px}
+.ko-big{font-size:28px;font-weight:700;line-height:1.3}
+.sent{font-family:var(--serif);font-size:22px;line-height:1.45}
+.blank{display:inline-block;min-width:3.5em;border-bottom:2px solid var(--ink);margin:0 2px}
+.prompt{font-size:14px;color:var(--ink2);margin-bottom:12px}
+.choices{display:grid;gap:10px;margin-top:16px}
+.choice{font:inherit;text-align:left;padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-size:17px}
+.choice.en{font-family:var(--serif);font-size:19px}
+.choice:active{transform:scale(.99)}
+.choice.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.choice.wrong{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.choice[disabled]{cursor:default}
+.btn{font:inherit;font-weight:600;border:0;border-radius:14px;padding:15px 18px;background:var(--ink);color:#fff;cursor:pointer;width:100%;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;padding:9px 14px;font-size:15px;border-radius:10px}
+.btn.danger{background:var(--no)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:10px}
+.icon-btn{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+.mic{font:inherit;font-weight:700;width:100%;padding:18px;border-radius:16px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:17px;cursor:pointer}
+.mic.on{background:var(--mark);border-color:var(--ink)}
+.fb{border-radius:14px;padding:14px 16px;margin-top:14px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.no{background:var(--nobg);color:var(--no)}
+.fb b{font-size:17px}
+.ex{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.ex .en{font-family:var(--serif);font-size:18px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:26px;line-height:1.2}
+.stat span{font-size:13px;color:var(--ink2)}
+.streak{display:flex;align-items:baseline;gap:8px}
+.streak b{font-family:var(--serif);font-size:56px;line-height:1;background:linear-gradient(transparent 60%,var(--mark) 60%,var(--mark) 90%,transparent 90%);padding:0 4px}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .en{font-family:var(--serif);font-size:18px}
+.hit{color:var(--ok)}
+.miss{color:var(--no);text-decoration:underline wavy;text-underline-offset:4px}
+.bubble{background:var(--paper);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:14px 16px;font-family:var(--serif);font-size:20px;margin-bottom:12px}
+.hint{background:#FFF8CC;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.input{font:inherit;font-size:18px;width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.progress{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:14px;color:var(--ink2)}
+.progress .bar{flex:1;margin:0 0 0 12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(238,241,236,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{font:inherit;font-size:13px;background:none;border:0;padding:10px 0 12px;color:var(--ink2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ink);font-weight:700}
+nav button.on svg{stroke-width:2.3}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+:focus-visible{outline:3px solid #3B6FD8;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.choice,.btn{transition:transform .08s}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<nav aria-label="메뉴"><div>
+<button data-a="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>홈</button>
+<button data-a="tab" data-v="study"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>학습</button>
+<button data-a="tab" data-v="speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>스피킹</button>
+<button data-a="tab" data-v="log"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>기록</button>
+</div></nav>
+<script>
+const W=[
+["borrow","빌리다",1,"Can I borrow your pen for a second?","잠깐 펜 좀 빌려도 될까요?"],
+["deliver","배달하다, 전달하다",1,"They will deliver the package tomorrow.","그들이 내일 소포를 배달할 거예요."],
+["explain","설명하다",1,"Could you explain it one more time?","한 번 더 설명해 주실 수 있나요?"],
+["prepare","준비하다",1,"I need to prepare for the meeting.","회의 준비를 해야 해요."],
+["remind","상기시키다, 다시 알려주다",1,"Please remind me to call her later.","이따 그녀에게 전화하라고 다시 알려줘."],
+["suggest","제안하다",1,"I suggest we take a short break.","잠깐 쉬는 걸 제안해요."],
+["decide","결정하다",1,"We need to decide by Friday.","금요일까지 결정해야 해요."],
+["improve","향상시키다, 나아지다",1,"I want to improve my English.","영어 실력을 늘리고 싶어요."],
+["avoid","피하다",1,"Try to avoid the main road at rush hour.","출퇴근 시간에는 큰길을 피하세요."],
+["allow","허락하다, 허용하다",1,"Pets are not allowed in the building.","건물 안에 반려동물은 허용되지 않아요."],
+["arrive","도착하다",1,"What time does the train arrive?","기차는 몇 시에 도착하나요?"],
+["compare","비교하다",1,"Let's compare the two options.","두 가지 선택지를 비교해 봐요."],
+["describe","묘사하다, 설명하다",1,"Can you describe what happened?","무슨 일이 있었는지 설명해 줄래요?"],
+["expect","기대하다, 예상하다",1,"I didn't expect it to be so busy.","이렇게 붐빌 줄은 몰랐어요."],
+["mention","언급하다",1,"She didn't mention the price.","그녀는 가격을 언급하지 않았어요."],
+["recommend","추천하다",1,"Can you recommend a good restaurant?","괜찮은 식당 추천해 주실래요?"],
+["refuse","거절하다",1,"He refused to answer the question.","그는 질문에 답하길 거절했어요."],
+["share","공유하다, 나누다",1,"I'll share the file with you.","파일을 공유해 드릴게요."],
+["worry","걱정하다",1,"Don't worry about it.","그건 걱정하지 마세요."],
+["forgive","용서하다",1,"Please forgive me for being late.","늦은 것을 용서해 주세요."],
+["available","이용 가능한, 시간이 되는",2,"Are you available this afternoon?","오늘 오후에 시간 되세요?"],
+["convenient","편리한",2,"What time is convenient for you?","몇 시가 편하세요?"],
+["appointment","약속, 예약",2,"I have a dentist appointment at three.","3시에 치과 예약이 있어요."],
+["schedule","일정",2,"Let me check my schedule first.","먼저 일정을 확인해 볼게요."],
+["reasonable","합리적인, 적당한",2,"The price seems reasonable.","가격이 적당해 보여요."],
+["deadline","마감일",2,"The deadline is next Monday.","마감은 다음 주 월요일이에요."],
+["opportunity","기회",2,"This is a great opportunity to learn.","배울 수 있는 좋은 기회예요."],
+["require","필요로 하다, 요구하다",2,"This job requires a lot of patience.","이 일은 인내심이 많이 필요해요."],
+["attend","참석하다",2,"I can't attend the meeting today.","오늘 회의에 참석할 수 없어요."],
+["confirm","확인하다, 확정하다",2,"Could you confirm my reservation?","제 예약을 확인해 주시겠어요?"],
+["consider","고려하다",2,"We should consider other options.","다른 선택지도 고려해야 해요."],
+["postpone","연기하다, 미루다",2,"They decided to postpone the trip.","그들은 여행을 미루기로 했어요."],
+["efficient","효율적인",2,"This is a more efficient way to work.","이게 더 효율적으로 일하는 방법이에요."],
+["budget","예산",2,"We are over budget this month.","이번 달은 예산을 초과했어요."],
+["refund","환불",2,"Can I get a refund for this?","이거 환불받을 수 있나요?"],
+["complain","불평하다, 항의하다",2,"Customers often complain about the noise.","손님들이 소음에 대해 자주 항의해요."],
+["purchase","구매하다",2,"You can purchase tickets online.","표는 온라인으로 구매할 수 있어요."],
+["approximately","대략",2,"It takes approximately twenty minutes.","대략 20분 정도 걸려요."],
+["negotiate","협상하다",2,"We need to negotiate a better price.","더 좋은 가격으로 협상해야 해요."],
+["reliable","믿을 수 있는",2,"He is a reliable colleague.","그는 믿을 만한 동료예요."],
+["abandon","버리다, 포기하다",3,"We had to abandon the plan.","우리는 그 계획을 포기해야 했어요."],
+["accurate","정확한",3,"Is this information accurate?","이 정보가 정확한가요?"],
+["acquire","얻다, 습득하다",3,"It takes time to acquire a new skill.","새로운 기술을 익히는 데는 시간이 걸려요."],
+["adequate","충분한, 적절한",3,"The room has adequate space for ten people.","그 방은 열 명이 쓰기에 충분한 공간이 있어요."],
+["anticipate","예상하다",3,"We anticipate some delays next week.","다음 주에 약간의 지연을 예상해요."],
+["assess","평가하다",3,"We need to assess the risk first.","먼저 위험을 평가해야 해요."],
+["bias","편견, 편향",3,"Try to read the report without bias.","편견 없이 보고서를 읽어 보세요."],
+["comprehensive","포괄적인, 종합적인",3,"She gave a comprehensive answer.","그녀는 종합적인 답변을 했어요."],
+["consistent","일관된",3,"Practice needs to be consistent.","연습은 꾸준해야 해요."],
+["contribute","기여하다",3,"Everyone can contribute to the project.","모두가 프로젝트에 기여할 수 있어요."],
+["crucial","결정적인, 매우 중요한",3,"Timing is crucial in this deal.","이 거래에서는 타이밍이 매우 중요해요."],
+["diminish","줄어들다, 약해지다",3,"The pain will diminish over time.","통증은 시간이 지나면 줄어들 거예요."],
+["emphasize","강조하다",3,"I want to emphasize this point.","이 점을 강조하고 싶어요."],
+["evident","분명한, 명백한",3,"It was evident that he was tired.","그가 피곤하다는 게 분명했어요."],
+["feasible","실현 가능한",3,"Is this schedule feasible?","이 일정이 실현 가능한가요?"],
+["hesitate","망설이다",3,"Don't hesitate to ask questions.","질문하는 걸 망설이지 마세요."],
+["implement","실행하다, 시행하다",3,"We will implement the new system in May.","5월에 새 시스템을 시행할 거예요."],
+["inevitable","불가피한",3,"Some mistakes are inevitable.","어떤 실수는 피할 수 없어요."],
+["mitigate","완화하다",3,"We took steps to mitigate the damage.","피해를 줄이기 위한 조치를 했어요."],
+["priority","우선순위",3,"Safety is our top priority.","안전이 최우선이에요."],
+["ambiguous","애매모호한",4,"The instructions were ambiguous.","설명이 애매했어요."],
+["articulate","명확히 표현하다",4,"She can articulate her ideas clearly.","그녀는 자기 생각을 분명하게 표현해요."],
+["compelling","설득력 있는",4,"He made a compelling argument.","그는 설득력 있는 주장을 했어요."],
+["concede","인정하다, 양보하다",4,"I concede that you have a point.","당신 말에도 일리가 있다는 걸 인정해요."],
+["deteriorate","악화되다",4,"The weather began to deteriorate.","날씨가 나빠지기 시작했어요."],
+["discrepancy","불일치, 차이",4,"There is a discrepancy in the numbers.","숫자에 불일치가 있어요."],
+["elaborate","자세히 설명하다",4,"Could you elaborate on that?","그 부분을 좀 더 자세히 설명해 주시겠어요?"],
+["exacerbate","더 악화시키다",4,"Stress can exacerbate the problem.","스트레스가 문제를 더 키울 수 있어요."],
+["inadvertently","무심코, 의도치 않게",4,"I inadvertently deleted the file.","제가 실수로 파일을 지웠어요."],
+["leverage","활용하다",4,"We can leverage our experience here.","여기서 우리 경험을 활용할 수 있어요."],
+["meticulous","꼼꼼한",4,"He is meticulous about details.","그는 세부 사항에 꼼꼼해요."],
+["nuance","미묘한 차이, 뉘앙스",4,"It's hard to translate every nuance.","모든 뉘앙스를 번역하기는 어려워요."],
+["plausible","그럴듯한",4,"That sounds like a plausible explanation.","그럴듯한 설명처럼 들려요."],
+["pragmatic","실용적인",4,"We need a pragmatic solution.","실용적인 해결책이 필요해요."],
+["reconcile","조화시키다, 화해시키다",4,"It's hard to reconcile the two views.","두 관점을 조화시키기는 어려워요."],
+["scrutinize","면밀히 조사하다",4,"The team will scrutinize the contract.","팀이 계약서를 면밀히 검토할 거예요."],
+["subtle","미묘한",4,"There is a subtle difference between them.","둘 사이에는 미묘한 차이가 있어요."],
+["tentative","잠정적인",4,"We set a tentative date for the launch.","출시 날짜를 잠정적으로 정했어요."],
+["undermine","약화시키다",4,"Rumors can undermine trust.","소문은 신뢰를 약하게 만들 수 있어요."],
+["viable","실행 가능한",4,"Is this a viable business plan?","이게 실행 가능한 사업 계획인가요?"]
+];
+const WORDS=W.map(([w,ko,lv,ex,exKo])=>({w,ko,lv,ex,exKo}));
+const BY=Object.fromEntries(WORDS.map(x=>[x.w,x]));
+const PHRASES=[
+["Could you say that again, please?","다시 한 번 말씀해 주시겠어요?"],
+["I'm not sure I understand what you mean.","무슨 뜻인지 잘 모르겠어요."],
+["Let me think about it for a moment.","잠깐 생각해 볼게요."],
+["That makes sense to me.","그거 이해가 돼요."],
+["I'd like to make a reservation for two.","두 명 예약하고 싶어요."],
+["How long does it take to get there?","거기까지 얼마나 걸려요?"],
+["Sorry, I'm running a little late.","죄송해요, 조금 늦을 것 같아요."],
+["Would you mind if I opened the window?","창문 좀 열어도 될까요?"]
+];
+const SCEN=[
+{t:"카페에서 주문하기",turns:[
+["Hi! What can I get for you today?","아이스 아메리카노 한 잔 주문하기",["Can I get an iced americano, please?","I'd like an iced americano, please."]],
+["Sure. What size would you like?","큰 사이즈로 달라고 하기",["A large one, please.","Large, please."]],
+["For here or to go?","가지고 간다고 말하기",["To go, please.","I'll take it to go."]],
+["That's five dollars. How would you like to pay?","카드로 계산한다고 말하기",["By card, please.","I'll pay by card."]]]},
+{t:"호텔 체크인",turns:[
+["Good evening. How can I help you?","김 이름으로 예약했고 체크인하고 싶다고 말하기",["Hi, I'd like to check in. I have a reservation under Kim.","I have a reservation under Kim. I'd like to check in."]],
+["Could I see your passport, please?","여권을 건네며 여기 있다고 말하기",["Sure, here you go.","Here it is."]],
+["You're in room twelve oh four. Breakfast is from seven to ten.","와이파이 비밀번호 물어보기",["What's the Wi-Fi password?","Could you tell me the Wi-Fi password?"]],
+["It's on the card in your room. Anything else?","내일 늦게 체크아웃할 수 있는지 묻기",["Is late check-out available tomorrow?","Can I check out late tomorrow?"]]]},
+{t:"회의에서 의견 말하기",turns:[
+["Thanks for joining. Could you briefly introduce yourself?","이름과 담당 업무(프로젝트 관리) 소개하기",["Hi, I'm Kim. I'm in charge of project management.","I'm Kim, and I manage our projects."]],
+["What do you think about the new schedule?","일정은 합리적이지만 마감이 빠듯하다고 말하기",["I think it's reasonable, but the deadline is a bit tight.","It seems reasonable, but the deadline is tight."]],
+["Should we postpone the launch?","일주일 연기하자고 제안하기",["I suggest we postpone it by one week.","Let's postpone it by a week."]],
+["Okay. Anything else before we wrap up?","회의록을 모두에게 공유해 달라고 부탁하기",["Could you share the meeting notes with everyone?","Please share the meeting notes with everyone."]]]}
+];
+const INTERVAL=[0,1,3,7,14,30,60];
+const KEY="malhae-free-v1";
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>fmt(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return fmt(d)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fresh=()=>({level:null,cards:{},streak:{last:null,count:0},day:{date:today(),n:0},goal:20,speak:{}});
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards)return Object.assign(fresh(),s)}catch(e){}return fresh()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const card=w=>S.cards[w]||(S.cards[w]={box:0,due:null,right:0,wrong:0});
+function touchDay(){const t=today();if(S.day.date!==t)S.day={date:t,n:0};S.day.n++;if(S.streak.last!==t){S.streak.count=S.streak.last===addDays(-1)?S.streak.count+1:1;S.streak.last=t}}
+function grade(w,ok){const c=card(w);if(ok){c.right++;c.box=Math.min(c.box+1,6);c.due=addDays(INTERVAL[c.box])}else{c.wrong++;c.box=1;c.due=addDays(1)}touchDay();save()}
+const dueList=()=>{const t=today();return WORDS.filter(x=>{const c=S.cards[x.w];return c&&c.box>0&&c.due<=t})};
+const newList=()=>shuffle(WORDS.filter(x=>(!S.cards[x.w]||S.cards[x.w].box===0)&&x.lv<=S.level)).sort((a,b)=>Math.abs(a.lv-S.level)-Math.abs(b.lv-S.level));
+const doneToday=()=>S.day.date===today()?S.day.n:0;
+
+let voice=null;
+function pickVoice(){if(!("speechSynthesis"in window))return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>v.lang==="en-US"&&/Samantha|Ava|Google US|Aria|Jenny/.test(v.name))||vs.find(v=>v.lang==="en-US")||vs.find(v=>/^en/.test(v.lang))||null}
+if("speechSynthesis"in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text,rate=1){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(voice)u.voice=voice;u.rate=.95*rate;speechSynthesis.speak(u)}
+
+let listening=false;
+function listen(){return new Promise((resolve,reject)=>{if(!SR)return reject("unsupported");try{speechSynthesis.cancel()}catch(e){}const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=3;let done=false;
+r.onresult=e=>{if(done)return;done=true;resolve(Array.from(e.results[0]).map(a=>a.transcript))};
+r.onerror=e=>{if(done)return;done=true;reject(e.error)};
+r.onend=()=>{if(done)return;done=true;resolve([])};
+try{r.start()}catch(e){done=true;reject("start")}})}
+const MICERR={"not-allowed":"마이크 권한이 꺼져 있어요. 아이폰 설정 > Safari > 마이크에서 허용해 주세요.","service-not-allowed":"이 브라우저에서는 음성인식을 쓸 수 없어요. Safari나 Chrome으로 열어 주세요.","no-speech":"소리가 들리지 않았어요. 버튼을 다시 누르고 말해 보세요.","audio-capture":"마이크를 찾지 못했어요.","network":"음성인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.","unsupported":"이 브라우저는 음성인식을 지원하지 않아요. 아래 입력칸에 적어서 답해 주세요."};
+async function micInto(btn,onText){if(listening)return;listening=true;btn.classList.add("on");btn.textContent="듣는 중… 말을 마치면 자동으로 끝나요";
+try{const alts=await listen();onText(alts)}catch(err){toast(MICERR[err]||"음성인식 오류: "+err)}finally{listening=false;btn.classList.remove("on");btn.textContent="눌러서 말하기"}}
+
+function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean)}
+function lcsHit(t,s){const n=t.length,m=s.length,dp=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=t[i]===s[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+const hit=new Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(t[i]===s[j]){hit[i]=true;i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}return hit}
+function diffSentence(target,alts){const words=target.split(/\s+/);const map=[];const toks=[];words.forEach((w,wi)=>norm(w).forEach(t=>{toks.push(t);map.push(wi)}));
+let best=null;for(const a of alts.length?alts:[""]){const hit=lcsHit(toks,norm(a));const c=hit.filter(Boolean).length;if(!best||c>best.c)best={hit,c,a}}
+const wordOk=words.map((w,wi)=>{const idx=map.map((m,k)=>m===wi?k:-1).filter(k=>k>=0);return idx.length===0||idx.every(k=>best.hit[k])});
+return {words,wordOk,score:toks.length?best.c/toks.length:0,heard:best.a}}
+const STOP=new Set("a an the i i'm i'd i'll to it it's is be please can could you would like me my for of and that this".split(" "));
+function scoreAns(said,exps){const st=new Set(norm(said));let best=0,model=exps[0];for(const e of exps){const k=norm(e).filter(t=>!STOP.has(t));if(!k.length)continue;const r=k.filter(t=>st.has(t)).length/k.length;if(r>best){best=r;model=e}}return {score:best,model}}
+
+let V={tab:"home"};
+let toastT;function toast(m){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3200)}
+const $app=document.getElementById("app");
+function render(){document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===V.tab));
+const f={home:vHome,study:vStudy,speak:vSpeak,log:vLog}[V.tab];$app.innerHTML=f();window.scrollTo(0,0);const af=$app.querySelector("[data-autofocus]");if(af)af.focus()}
+
+function vHome(){const due=dueList().length,done=doneToday(),pct=Math.min(100,Math.round(done/S.goal*100));
+const learned=Object.values(S.cards).filter(c=>c.box>0).length;
+if(!S.level)return `<h1>말해볼래</h1><div class="sheet"><p class="ko-big">혼자 하는 영어,<br>먼저 내 레벨부터 볼게요.</p><p class="muted">12문제를 풀면 시작할 단어 난이도를 정해요. 2분이면 끝나요.</p><button class="btn" data-a="startTest">레벨 측정 시작</button></div>`;
+return `<h1>오늘</h1>
+<div class="sheet"><div class="streak"><b>${S.streak.last===today()||S.streak.last===addDays(-1)?S.streak.count:0}</b><span>일 연속 학습</span></div></div>
+<div class="sheet"><div class="progress"><span>오늘 ${done} / ${S.goal}문제</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+<p>${due?`복습할 단어 <b>${due}개</b>가 기다리고 있어요.`:"오늘 복습할 단어는 다 끝냈어요."}</p>
+<div class="stack"><button class="btn" data-a="startStudy">${due?"복습부터 학습 시작":"새 단어 학습 시작"}</button><button class="btn ghost" data-a="tab" data-v="speak">스피킹 연습</button></div></div>
+<div class="stats"><div class="stat"><b>${learned}</b><span>학습한 단어</span></div><div class="stat"><b>Lv.${S.level}</b><span>현재 레벨 (1~4)</span></div></div>`}
+
+function startTest(){V.tab="study";V.mode="test";V.test={lv:2,n:0,hist:[],used:new Set()};nextTest()}
+function nextTest(){const T=V.test;if(T.n>=12){const last=T.hist.slice(-6);S.level=Math.max(1,Math.min(4,Math.round(last.reduce((a,b)=>a+b,0)/last.length)));save();V.mode="testDone";render();return}
+const pool=WORDS.filter(x=>x.lv===T.lv&&!T.used.has(x.w));const x=pick(pool.length?pool:WORDS.filter(y=>y.lv===T.lv));T.used.add(x.w);V.q={x,t:"meaning",opts:opts(x,"ko"),answered:false};render()}
+function opts(x,field){const others=shuffle(WORDS.filter(y=>y.w!==x.w&&y[field]!==x[field]));const same=others.filter(y=>y.lv===x.lv);return shuffle([x,...(same.length>=3?same:others).slice(0,3)])}
+
+function startStudy(){if(!S.level)return startTest();const due=shuffle(dueList()).slice(0,10);const fresh=newList().slice(0,Math.max(4,12-due.length));const queue=[...due,...fresh];
+if(!queue.length){toast("지금 레벨의 단어를 모두 익혔어요. 기록 탭에서 레벨을 다시 측정해 보세요.");return}
+V.tab="study";V.mode="session";V.ses={queue:queue.map(x=>({x,retry:false})),i:0,total:queue.length,right:0,graded:new Set()};nextQ()}
+function nextQ(){const s=V.ses;if(s.i>=s.queue.length){V.mode="sesDone";render();return}const {x}=s.queue[s.i];const b=card(x.w).box;
+let types=b<=1?["meaning","listen"]:b<=3?["reverse","blank"]:["blank","reverse"];if(b>=2)types.push(SR?"speak":"type");
+const t=pick(types);V.q={x,t,opts:t==="meaning"||t==="listen"?opts(x,"ko"):opts(x,"w"),answered:false};render();if(t==="listen")setTimeout(()=>say(x.w),250)}
+
+function qHead(x,t){if(t==="meaning")return `<p class="prompt">뜻을 고르세요</p><div class="row" style="justify-content:space-between"><span class="word">${esc(x.w)}</span><button class="icon-btn" data-a="say" data-v="${esc(x.w)}" aria-label="발음 듣기">듣기</button></div>`;
+if(t==="listen")return `<p class="prompt">듣고 뜻을 고르세요</p><button class="btn ghost" data-a="say" data-v="${esc(x.w)}">다시 듣기</button>`;
+if(t==="reverse")return `<p class="prompt">이 뜻의 영어 단어는?</p><p class="ko-big">${esc(x.ko)}</p>`;
+if(t==="blank"){const re=new RegExp("\\b"+x.w+"\\w*","i");return `<p class="prompt">빈칸에 들어갈 단어는?</p><p class="sent">${esc(x.ex).replace(re,'<span class="blank" aria-label="빈칸"></span>')}</p><p class="muted">${esc(x.exKo)}</p>`}
+return `<p class="prompt">이 뜻의 영어 단어를 ${t==="speak"?"말해 보세요":"적어 보세요"}</p><p class="ko-big">${esc(x.ko)}</p>`}
+function vQuestion(){const {x,t,opts:o,answered,result}=V.q;let body="";
+if(t==="speak"||t==="type"){body=answered?"":`<div class="stack" style="margin-top:16px">${t==="speak"?`<button class="mic" data-a="micWord">눌러서 말하기</button>`:""}
+<form data-f="typeWord" class="row"><input class="input" name="a" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영어로 입력" aria-label="답 입력" ${t==="type"?"data-autofocus":""} style="flex:1"><button class="btn small">확인</button></form>
+<button class="btn ghost small" data-a="giveUp">모르겠어요</button></div>`}
+else body=`<div class="choices">${o.map(y=>{const label=t==="meaning"||t==="listen"?y.ko:y.w;let cls="";if(answered){if(y.w===x.w)cls="right";else if(y.w===V.q.chosen)cls="wrong"}
+return `<button class="choice ${t==="reverse"||t==="blank"?"en":""} ${cls}" data-a="choose" data-v="${esc(y.w)}" ${answered?"disabled":""}>${esc(label)}</button>`}).join("")}${answered?"":`<button class="choice" data-a="giveUp" style="text-align:center;color:var(--ink2)">모르겠어요</button>`}</div>`;
+const fb=answered?`<div class="fb ${result?"ok":"no"}"><b>${result?"맞았어요":"다시 볼 단어예요"}</b>${V.q.heard?`<div style="font-size:14px">들린 말: ${esc(V.q.heard)}</div>`:""}</div>
+<div class="ex"><div class="row" style="justify-content:space-between"><div><span class="word" style="font-size:28px">${esc(x.w)}</span> <span>${esc(x.ko)}</span></div><button class="icon-btn" data-a="say" data-v="${esc(x.w)}">듣기</button></div>
+<p class="en" style="margin-top:10px">${esc(x.ex)}</p><p class="muted">${esc(x.exKo)}</p><button class="icon-btn" data-a="say" data-v="${esc(x.ex)}">예문 듣기</button></div>
+<button class="btn" style="margin-top:16px" data-a="next" data-autofocus>다음</button>`:"";
+return `<div class="sheet">${qHead(x,t)}${body}${fb}</div>`}
+function vStudy(){if(!S.level&&V.mode!=="test")return `<h1>학습</h1><div class="sheet"><p>먼저 레벨을 측정할게요.</p><button class="btn" data-a="startTest">레벨 측정 시작</button></div>`;
+if(V.mode==="test"){const T=V.test;return `<h1>레벨 측정</h1><div class="progress"><span>${T.n+1} / 12</span><div class="bar"><i style="width:${T.n/12*100}%"></i></div></div>${vQuestion()}`}
+if(V.mode==="testDone")return `<h1>레벨 측정 끝</h1><div class="sheet"><p class="ko-big">레벨 ${S.level}에서 시작할게요.</p><p class="muted">레벨은 1(기초 동사)부터 4(고급 어휘)까지예요. 기록 탭에서 언제든 다시 잴 수 있어요.</p><button class="btn" data-a="startStudy">첫 학습 시작</button></div>`;
+if(V.mode==="session"){const s=V.ses;return `<h1>학습</h1><div class="progress"><span>${Math.min(s.i+1,s.queue.length)} / ${s.queue.length}</span><div class="bar"><i style="width:${s.i/s.queue.length*100}%"></i></div></div>${vQuestion()}`}
+if(V.mode==="sesDone"){const s=V.ses;return `<h1>학습 끝</h1><div class="sheet"><p class="ko-big">${s.total}개 중 ${s.right}개를 한 번에 맞혔어요.</p><p class="muted">틀린 단어는 내일 다시 나와요. 맞힌 단어는 1일, 3일, 7일… 간격을 늘려 가며 다시 물어봐요.</p><div class="stack"><button class="btn" data-a="startStudy">한 세트 더</button><button class="btn ghost" data-a="tab" data-v="speak">스피킹으로 마무리</button></div></div>`}
+const due=dueList().length;return `<h1>학습</h1><div class="sheet"><p>복습 ${due}개와 레벨 ${S.level} 새 단어로 한 세트(최대 15문제)를 만들어요.</p><button class="btn" data-a="startStudy">학습 시작</button></div>`}
+
+function answer(ok,extra={}){const q=V.q;if(q.answered)return;q.answered=true;q.result=ok;Object.assign(q,extra);
+if(V.mode==="test"){const T=V.test;T.hist.push(T.lv);T.n++;T.lv=Math.max(1,Math.min(4,T.lv+(ok?1:-1)));render();return}
+const s=V.ses,item=s.queue[s.i];if(!s.graded.has(q.x.w)){s.graded.add(q.x.w);grade(q.x.w,ok);if(ok)s.right++}
+if(!ok&&!item.retry)s.queue.push({x:q.x,retry:true});render();if(ok)say(q.x.w)}
+
+function vSpeak(){if(V.sp==="shadow")return vShadow();if(V.sp==="scn")return vScn();
+const support=SR?"":`<div class="fb no" style="margin-top:0;margin-bottom:14px">이 브라우저는 음성인식을 지원하지 않아요. 듣기와 입력으로는 연습할 수 있어요.</div>`;
+return `<h1>스피킹</h1>${support}<div class="sheet"><p class="ko-big" style="font-size:22px">따라 말하기</p><p class="muted">원어민 음성을 듣고 따라 말하면, 알아들은 단어와 놓친 단어를 색으로 보여줘요.</p><button class="btn" data-a="shadow">시작</button></div>
+<h2>상황 회화</h2>${SCEN.map((s,i)=>`<div class="sheet row" style="justify-content:space-between"><div><b>${esc(s.t)}</b><div class="muted">${s.turns.length}번 주고받기${S.speak["scn"+i]?` · 최근 ${S.speak["scn"+i]}점`:""}</div></div><button class="btn small" data-a="scn" data-v="${i}">시작</button></div>`).join("")}`}
+
+function shadowPool(){const seen=WORDS.filter(x=>S.cards[x.w]&&S.cards[x.w].box>0).map(x=>[x.ex,x.exKo]);return seen.length>=5?seen.concat(PHRASES):PHRASES.concat(WORDS.filter(x=>x.lv<=(S.level||1)).map(x=>[x.ex,x.exKo]))}
+function newShadow(){const pool=shadowPool();let s;do{s=pick(pool)}while(pool.length>1&&V.sh&&s[0]===V.sh.en);V.sh={en:s[0],ko:s[1],res:null}}
+function vShadow(){const h=V.sh,best=S.speak[h.en];let res="";if(h.res){const r=h.res;res=`<div class="fb ${r.score>=.8?"ok":"no"}"><b>${Math.round(r.score*100)}점</b> ${r.score>=.8?"잘 전달됐어요":r.score>=.5?"빨간 단어를 다시 연습해 보세요":"천천히 듣고 다시 해 봐요"}<div style="font-size:14px;color:var(--ink2);margin-top:4px">들린 말: ${esc(r.heard||"(없음)")}</div></div>`}
+const sentence=h.res?h.res.words.map((w,i)=>`<span class="${h.res.wordOk[i]?"hit":"miss"}">${esc(w)}</span>`).join(" "):esc(h.en);
+return `<h1>따라 말하기</h1><div class="sheet"><p class="sent">${sentence}</p><p class="muted">${esc(h.ko)}${best!=null?` · 최고 ${best}점`:""}</p>
+<div class="row" style="margin:12px 0"><button class="icon-btn" data-a="say" data-v="${esc(h.en)}">듣기</button><button class="icon-btn" data-a="saySlow" data-v="${esc(h.en)}">천천히 듣기</button></div>
+${SR?`<button class="mic" data-a="micShadow">눌러서 말하기</button>`:""}${res}
+<div class="row" style="margin-top:14px"><button class="btn ghost small" data-a="shadowNext">다른 문장</button><button class="btn ghost small" data-a="spBack">스피킹 목록</button></div></div>
+<p class="muted">음성인식은 발음이 조금 달라도 문맥으로 고쳐 받아 적을 때가 있어요. 점수는 "전달이 됐는지"를 보는 용도로 봐 주세요.</p>`}
+
+function vScn(){const c=V.sc,s=SCEN[c.i];if(c.k>=s.turns.length){const avg=Math.round(c.scores.reduce((a,b)=>a+b,0)/c.scores.length*100);
+return `<h1>${esc(s.t)}</h1><div class="sheet"><p class="ko-big">평균 ${avg}점</p><ul class="list">${s.turns.map((t,i)=>`<li><div><div class="en">${esc(t[2][0])}</div><div class="muted">내 답: ${esc(c.answers[i]||"-")}</div></div><button class="icon-btn" data-a="say" data-v="${esc(t[2][0])}">듣기</button></li>`).join("")}</ul>
+<div class="stack" style="margin-top:14px"><button class="btn" data-a="scn" data-v="${c.i}">다시 하기</button><button class="btn ghost" data-a="spBack">스피킹 목록</button></div></div>`}
+const [npc,hint,exps]=s.turns[c.k];const r=c.res;
+return `<h1>${esc(s.t)}</h1><div class="progress"><span>${c.k+1} / ${s.turns.length}</span><div class="bar"><i style="width:${c.k/s.turns.length*100}%"></i></div></div>
+<div class="bubble">${esc(npc)}</div><div class="row" style="margin-bottom:14px"><button class="icon-btn" data-a="say" data-v="${esc(npc)}">다시 듣기</button><button class="icon-btn" data-a="saySlow" data-v="${esc(npc)}">천천히</button></div>
+<div class="hint"><span class="muted">이렇게 대답해 보세요</span><br><b>${esc(hint)}</b></div>
+${r?`<div class="sheet"><p class="muted">내 답</p><p class="sent" style="font-size:19px">${esc(r.said||"(없음)")}</p><div class="fb ${r.score>=.5?"ok":"no"}"><b>${r.score>=.5?"통했어요":"조금 더 다듬어 봐요"}</b></div>
+<div class="ex"><p class="muted">이렇게 말할 수 있어요</p>${exps.map(e=>`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="en">${esc(e)}</span><button class="icon-btn" data-a="say" data-v="${esc(e)}">듣기</button></div>`).join("")}</div>
+<button class="btn" style="margin-top:14px" data-a="scnNext" data-autofocus>다음</button></div>`
+:`<div class="stack">${SR?`<button class="mic" data-a="micScn">눌러서 말하기</button>`:""}<form data-f="typeScn" class="row"><input class="input" name="a" autocomplete="off" placeholder="말 대신 적어도 돼요" aria-label="답 입력" style="flex:1"><button class="btn small">확인</button></form><button class="btn ghost small" data-a="scnSkip">모범 답 보기</button></div>`}
+<p style="margin-top:14px"><button class="btn ghost small" data-a="spBack">그만하기</button></p>`}
+function scnAnswer(said){const c=V.sc,exps=SCEN[c.i].turns[c.k][2];const r=scoreAns(said,exps);c.res={said,score:r.score};c.scores.push(r.score);c.answers.push(said);render()}
+
+function vLog(){const cs=Object.entries(S.cards);const learned=cs.filter(([,c])=>c.box>0).length,master=cs.filter(([,c])=>c.box>=5).length;
+const wrong=cs.filter(([,c])=>c.wrong>0).sort((a,b)=>b[1].wrong-a[1].wrong).slice(0,30);
+return `<h1>기록</h1><div class="stats"><div class="stat"><b>${learned}</b><span>학습한 단어 / ${WORDS.length}</span></div><div class="stat"><b>${master}</b><span>오래 기억한 단어</span></div><div class="stat"><b>${dueList().length}</b><span>오늘 복습 대기</span></div><div class="stat"><b>${S.streak.count}</b><span>최근 연속 학습일</span></div></div>
+<h2>자주 틀린 단어</h2><div class="sheet">${wrong.length?`<ul class="list">${wrong.map(([w,c])=>`<li><div><div class="en">${esc(w)}</div><div class="muted">${esc(BY[w]?BY[w].ko:"")}</div></div><div class="muted" style="white-space:nowrap">${c.wrong}번 틀림</div></li>`).join("")}</ul>`:`<p class="muted">아직 틀린 단어가 없어요. 학습을 시작하면 여기에 모여요.</p>`}</div>
+<h2>하루 목표</h2><div class="sheet row">${[10,20,30,50].map(n=>`<button class="btn small ${S.goal===n?"":"ghost"}" data-a="goal" data-v="${n}">${n}문제</button>`).join("")}</div>
+<h2>백업과 기기 옮기기</h2><div class="sheet"><p class="muted">기록은 이 기기의 브라우저 안에만 저장돼요. 다른 기기로 옮기거나 브라우저 데이터를 지우기 전에 백업 파일을 저장하세요.</p>
+<div class="row"><button class="btn small" data-a="export">백업 파일 저장</button><label class="btn small ghost" style="display:inline-block">백업 불러오기<input type="file" accept="application/json,.json" data-f="import" hidden></label></div></div>
+<h2>다시 시작</h2><div class="sheet row"><button class="btn small ghost" data-a="startTest">레벨 다시 측정</button><button class="btn small ${V.resetArm?"danger":"ghost"}" data-a="reset">${V.resetArm?"한 번 더 누르면 모든 기록 삭제":"모든 기록 지우기"}</button></div>`}
+
+const ACT={
+tab(v){V.tab=v;if(v==="speak")V.sp=null;if(v==="study"&&V.mode==="sesDone")V.mode=null;V.resetArm=false;render()},
+startTest,startStudy,
+say(v){say(v)},saySlow(v){say(v,.7)},
+choose(v){answer(v===V.q.x.w,{chosen:v})},
+giveUp(){answer(false)},
+next(){if(V.mode==="test")nextTest();else{V.ses.i++;nextQ()}},
+micWord(_,b){micInto(b,alts=>{const target=V.q.x.w;const ok=alts.some(a=>norm(a).some(t=>t===target||t.startsWith(target)));answer(ok,{heard:alts[0]||"(없음)"})})},
+shadow(){V.sp="shadow";newShadow();render()},
+shadowNext(){newShadow();render()},
+micShadow(_,b){micInto(b,alts=>{const r=diffSentence(V.sh.en,alts);V.sh.res=r;const sc=Math.round(r.score*100);S.speak[V.sh.en]=Math.max(S.speak[V.sh.en]||0,sc);touchDay();save();render()})},
+spBack(){V.sp=null;render()},
+scn(v){V.sp="scn";V.sc={i:+v,k:0,scores:[],answers:[],res:null};render();say(SCEN[+v].turns[0][0])},
+micScn(_,b){micInto(b,alts=>{const exps=SCEN[V.sc.i].turns[V.sc.k][2];let best=alts[0]||"";let bs=-1;for(const a of alts){const s=scoreAns(a,exps).score;if(s>bs){bs=s;best=a}}scnAnswer(best)})},
+scnSkip(){scnAnswer("")},
+scnNext(){const c=V.sc,s=SCEN[c.i];c.k++;c.res=null;if(c.k>=s.turns.length){S.speak["scn"+c.i]=Math.round(c.scores.reduce((a,b)=>a+b,0)/c.scores.length*100);touchDay();save();render()}else{render();say(s.turns[c.k][0])}},
+goal(v){S.goal=+v;save();render()},
+export(){const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="malhae-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("백업 파일을 저장했어요.")},
+reset(){if(!V.resetArm){V.resetArm=true;render();return}S=fresh();save();V={tab:"home"};render();toast("모든 기록을 지웠어요.")}
+};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;e.preventDefault();ACT[b.dataset.a]&&ACT[b.dataset.a](b.dataset.v,b)});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,val=(f.a&&f.a.value||"").trim();if(!val){toast("답을 먼저 입력해 주세요.");return}
+if(f.dataset.f==="typeWord"){const ok=norm(val).join(" ")===V.q.x.w;answer(ok,{heard:val})}else if(f.dataset.f==="typeScn")scnAnswer(val)});
+document.addEventListener("change",e=>{if(e.target.dataset.f!=="import")return;const file=e.target.files[0];if(!file)return;file.text().then(t=>{const d=JSON.parse(t);if(!d||typeof d.cards!=="object")throw 0;S=Object.assign(fresh(),d);save();render();toast("백업을 불러왔어요.")}).catch(()=>toast("백업 파일 형식이 아니에요. 이 앱에서 저장한 .json 파일을 골라 주세요."))});
+if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+render();
+</script>
+</body>
+</html>
